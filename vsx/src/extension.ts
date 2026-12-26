@@ -5,12 +5,11 @@ import {
 	LanguageClient,
 	LanguageClientOptions,
 	ServerOptions,
-	TransportKind,
 	RevealOutputChannelOn,
 } from 'vscode-languageclient/node';
 
 let client: LanguageClient | undefined;
-let output: vscode.OutputChannel;
+let output: vscode.LogOutputChannel;
 
 /**
  * Locates the bundled CLI for the running platform.
@@ -73,10 +72,11 @@ async function startClient(context: vscode.ExtensionContext): Promise<void> {
 		return;
 	}
 
+	// Executables default to stdio. Setting the transport explicitly adds
+	// a --stdio flag that the CLI doesn't accept.
 	const serverOptions: ServerOptions = {
 		command,
 		args: serverArguments(),
-		transport: TransportKind.stdio,
 	};
 
 	const clientOptions: LanguageClientOptions = {
@@ -108,7 +108,7 @@ async function stopClient(): Promise<void> {
 }
 
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
-	output = vscode.window.createOutputChannel('HCL Schema');
+	output = vscode.window.createOutputChannel('HCL Schema', { log: true });
 	context.subscriptions.push(output);
 
 	await startClient(context);

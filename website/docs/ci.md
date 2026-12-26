@@ -25,8 +25,8 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
           go-version: stable
       - run: go install github.com/avestura/hcl-schema/cmd/hclschema-cli@latest
@@ -40,7 +40,7 @@ alerts:
 
 ```yaml
       - run: hclschema-cli validate --format sarif -o results.sarif . || true
-      - uses: github/codeql-action/upload-sarif@v3
+      - uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: results.sarif
 ```

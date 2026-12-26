@@ -5,6 +5,8 @@ with [Docusaurus](https://docusaurus.io/) and published to GitHub Pages.
 
 ## Running locally
 
+Use Node.js 24 LTS and Yarn Classic (1.x), as in CI.
+
 ```bash
 yarn install
 yarn start
@@ -13,9 +15,16 @@ yarn start
 ## Building
 
 ```bash
+yarn test       # check compatibility of the resolved build tools
 yarn build      # static site in build/
 yarn serve      # serve the built site
 ```
+
+The Yarn resolutions keep Docusaurus build dependencies on patched releases.
+`css-select` and `cheerio-select` still use `domutils.isTag`. The
+[adapter](./compat/domutils/index.js) restores that export from `domhandler`
+and loads the patched `domutils` under an alias to avoid resolving itself.
+Remove the adapter and its resolution when both selectors support `domutils` 4.
 
 ## The generated reference
 

@@ -58,10 +58,10 @@ The workflow supports both methods and picks between them automatically:
 - **A `VSCE_PAT` secret is set** → publishes with that Personal Access Token.
 - **No `VSCE_PAT` secret** → publishes with OIDC trusted publishing.
 
-:::warning Personal Access Tokens are being retired
-Global PATs in Azure DevOps stop working on **1 December 2026**. Once trusted
-publishing is set up, delete the `VSCE_PAT` secret — that is the entire
-migration, since the workflow then falls through to OIDC on its own.
+:::warning Global Personal Access Tokens are being retired
+Microsoft will [retire global Azure DevOps PATs](https://devblogs.microsoft.com/devops/retirement-of-global-personal-access-tokens-in-azure-devops/)
+on **27 January 2027**. After setting up trusted publishing, delete the
+`VSCE_PAT` secret to switch the workflow to OIDC.
 :::
 
 ### OIDC trusted publishing (recommended)
@@ -69,27 +69,17 @@ migration, since the workflow then falls through to OIDC on its own.
 `vsce` asks GitHub Actions for an OIDC token and exchanges it with the
 Marketplace directly. There is no stored credential to leak or rotate.
 
-Much of Microsoft's published guidance describes an Azure Pipelines flow
-involving a service connection, a user-assigned managed identity and federated
-credentials. **None of that applies here.** `vsce` has native GitHub Actions
-support, so the setup is:
+The pinned version of `vsce` supports [trusted publishing from GitHub Actions](https://code.visualstudio.com/api/working-with-extensions/publishing-extension#_publish-with-github-actions-and-trusted-publishing).
 
 1. Open the [publisher management page](https://marketplace.visualstudio.com/manage/publishers/avestura).
-2. Configure trusted publishing for the extension, naming the repository
-   (`avestura/hcl-schema`) and the workflow (`release.yml`).
+2. Create a trusted publishing policy for repository `avestura/hcl-schema`,
+   workflow `release.yml` and environment `marketplace`.
 3. Delete the `VSCE_PAT` secret if one exists.
 
-The workflow already grants the `id-token: write` permission that the token
-request needs.
+The workflow already grants `id-token: write` and runs `vsce publish --oidc`
+when the secret is absent.
 
-:::note
-`vsce`'s `--oidc` flag is present in version 4.0.0 but not yet listed in
-`vsce publish --help`, so treat trusted publishing as newer ground than the PAT
-path. If the exchange fails, set a `VSCE_PAT` secret to fall back while you
-sort it out.
-:::
-
-### Personal Access Token (works until 1 December 2026)
+### Personal Access Token (temporary fallback)
 
 1. Create a token following
    [the VS Code documentation](https://code.visualstudio.com/api/working-with-extensions/publishing-extension#_get-a-personal-access-token):

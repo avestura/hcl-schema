@@ -120,12 +120,8 @@ func (c *client) close() {
 
 func resultAs(t *testing.T, msg *Message, target any) {
 	t.Helper()
-	raw, err := json.Marshal(msg.Result)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := json.Unmarshal(raw, target); err != nil {
-		t.Fatalf("decoding result %s: %v", raw, err)
+	if err := json.Unmarshal(msg.Result, target); err != nil {
+		t.Fatalf("decoding result %s: %v", msg.Result, err)
 	}
 }
 
@@ -136,6 +132,19 @@ func testdataURI(t *testing.T, name string) string {
 		t.Fatal(err)
 	}
 	return pathToURI(abs)
+}
+
+func TestShutdownReturnsExplicitNull(t *testing.T) {
+	c := newClient(t)
+	defer c.close()
+
+	c.send("initialize", map[string]any{}, true)
+	c.readUntil("")
+	id := c.send("shutdown", nil, true)
+	msg := c.readUntil("")
+	if string(msg.ID) != string(id) || string(msg.Result) != "null" || msg.Error != nil {
+		t.Fatalf("expected null result for shutdown request %s, got %+v", id, msg)
+	}
 }
 
 func TestInitializeAdvertisesCapabilities(t *testing.T) {

@@ -39,14 +39,14 @@ jobs:
       prerelease: ${{ steps.check.outputs.prerelease }}
       dry_run: ${{ steps.resolve.outputs.dry_run }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
           go-version: stable
           cache: true
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 24
           cache: yarn
           cache-dependency-path: vsx/yarn.lock
 
@@ -83,14 +83,14 @@ jobs:
     needs: verify
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
           go-version: stable
           cache: true
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 24
           cache: yarn
           cache-dependency-path: vsx/yarn.lock
 
@@ -136,7 +136,7 @@ jobs:
           done
           echo "all packages are version ${{ needs.verify.outputs.version }}"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: vsix
           path: vsx/dist/*.vsix
@@ -155,17 +155,17 @@ jobs:
       # and exchanges it with the marketplace. Harmless when publishing by PAT.
       id-token: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 24
           cache: yarn
           cache-dependency-path: vsx/yarn.lock
 
       - run: yarn install --frozen-lockfile
         working-directory: vsx
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: vsix
           path: vsx/dist
@@ -174,7 +174,7 @@ jobs:
       # offering some platforms and not others.
       #
       # Auth: a VSCE_PAT secret is used when present, otherwise OIDC trusted
-      # publishing. Personal Access Tokens stop working on 1 December 2026, so
+      # publishing. Global PATs stop working on 27 January 2027, so
       # deleting the secret is the whole migration once the publisher is set up
       # for trusted publishing.
       - name: Publish
@@ -190,7 +190,7 @@ jobs:
 
           if [ -n "$VSCE_PAT" ]; then
             echo "Authenticating with a Personal Access Token."
-            echo "::warning::Personal Access Tokens stop working on 2026-12-01. Move to OIDC trusted publishing and delete the VSCE_PAT secret."
+            echo "::warning::Global PATs stop working on 2027-01-27. Move to OIDC trusted publishing and delete the VSCE_PAT secret."
           else
             echo "Authenticating with OIDC trusted publishing."
             args+=(--oidc)
@@ -206,9 +206,9 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: vsix
           path: dist

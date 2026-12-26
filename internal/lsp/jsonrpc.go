@@ -23,7 +23,7 @@ type Message struct {
 	ID      json.RawMessage `json:"id,omitempty"`
 	Method  string          `json:"method,omitempty"`
 	Params  json.RawMessage `json:"params,omitempty"`
-	Result  any             `json:"result,omitempty"`
+	Result  json.RawMessage `json:"result,omitempty"`
 	Error   *ResponseError  `json:"error,omitempty"`
 }
 
@@ -113,7 +113,12 @@ func (c *conn) reply(id json.RawMessage, result any) error {
 	if id == nil {
 		return nil
 	}
-	return c.write(&Message{ID: id, Result: result})
+	// A successful response must include "result", even when it is null.
+	raw, err := json.Marshal(result)
+	if err != nil {
+		return err
+	}
+	return c.write(&Message{ID: id, Result: raw})
 }
 
 func (c *conn) replyError(id json.RawMessage, code int, message string) error {

@@ -171,6 +171,9 @@ buffer, completion of declared attributes and blocks, hover documentation from
 
 ## Development
 
+Use Go 1.26 or later. Building and testing the extension also requires
+Node.js 24.5 or later and Yarn Classic (1.x).
+
 ```console
 $ go test ./...
 $ cd vsx && yarn install && yarn compile

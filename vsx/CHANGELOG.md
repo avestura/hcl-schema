@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.2.0
+
+### Fixed
+
+- The language server now sends an explicit response to shutdown requests,
+  so **Restart language server** can complete without timing out.
+- Updated the bundled Go runtime and text processing library to fix security
+  issues, including a [possible hang on invalid UTF-8](https://pkg.go.dev/vuln/GO-2026-5970).
+
+### Changed
+
+- Updated the VS Code language client to 12, HCL to 2.26.0 and cty to 1.20.1.
+  The extension still supports VS Code 1.106.1 and later.
+- Building from source now requires Go 1.26 or later and Node.js 24.5 or
+  later. The extension includes the language server for your platform.
+
 ## 0.1.0
 
 The extension is now a client for the `hclschema lsp` language server rather
